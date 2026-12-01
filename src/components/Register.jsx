@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom';
 import { useRegisterUserMutation } from '../redux/features/auth/authApi';
-import { getBaseUrl } from '../utils/baseURL';
+import toast from 'react-hot-toast';
 
 const Register = () => {
     const [message, setMessage] = useState('');
@@ -36,7 +36,7 @@ const Register = () => {
             }
             try {
                 const response = await registerUser(data).unwrap();
-                alert(`Registration successful — ${getBaseUrl()}`);
+                toast.success('Registration successful');
                 navigate("/login")
             } catch (error) {
                 console.error("Register error:", error);

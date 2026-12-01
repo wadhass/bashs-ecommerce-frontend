@@ -21,9 +21,12 @@ const SingleProduct = () => {
   const { data, error, isLoading } = useFetchProductByIdQuery(id, { skip: !shouldFetchBackend });
 
   const singleProduct = localProduct || data?.product || data || {};
+  const outOfStock = Boolean(singleProduct._id) &&
+    (singleProduct.stock == null || Number(singleProduct.stock) <= 0);
   const productReviews = localProduct ? [] : data?.reviews || [];
 
   const handleAddToCart = (product) => {
+    if (product.stock === 0) return;
     dispatch(addToCart(product));
   };
 
@@ -86,9 +89,10 @@ const SingleProduct = () => {
                 e.preventDefault();
                 handleAddToCart(singleProduct);
               }}
-              className='mt-6 px-6 py-3 bg-primary text-white rounded-md'
+              disabled={outOfStock}
+              className='mt-6 px-6 py-3 bg-primary text-white rounded-md disabled:opacity-50 disabled:cursor-not-allowed'
             >
-              Add to cart
+              {outOfStock ? 'Out of stock' : 'Add to cart'}
             </button>
           </div>
         </div>

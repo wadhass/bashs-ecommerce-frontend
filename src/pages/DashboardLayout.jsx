@@ -1,8 +1,9 @@
-import { Outlet, NavLink } from "react-router-dom";
+import { Outlet, NavLink, Navigate, useLocation } from "react-router-dom";
 import { useSelector } from 'react-redux';
 
 const DashboardLayout = () => {
   const user = useSelector((state) => state.auth.user);
+  const location = useLocation();
   const adminLinks = [
     { label: 'Dashboard', path: '/dashboard/admin' },
     { label: 'Manage Items', path: '/dashboard/manage-products' },
@@ -19,6 +20,11 @@ const DashboardLayout = () => {
   ];
 
   const links = user?.role === 'admin' ? adminLinks : userLinks;
+  const isAdminPath = ['/dashboard/admin', '/dashboard/manage-products', '/dashboard/manage-orders', '/dashboard/add-new-post']
+    .includes(location.pathname);
+  if (isAdminPath && user?.role !== 'admin') {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   return (
     <div className="flex">

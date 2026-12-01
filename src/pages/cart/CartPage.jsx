@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
 import { clearCart, removeFromCart, updateQuantity } from '../../redux/features/cart/cartSlice';
 import { useCreateOrderMutation } from '../../redux/features/orders/ordersApi';
+import toast from 'react-hot-toast';
 
 const CartPage = () => {
   const dispatch = useDispatch();
@@ -10,6 +11,23 @@ const CartPage = () => {
   const user = useSelector((state) => state.auth.user);
   const { products, selectedItems, totalPrice, tax, grandTotal } = useSelector((state) => state.cart);
   const [createOrder, { isLoading }] = useCreateOrderMutation();
+  const [shippingAddress, setShippingAddress] = useState({
+    fullName: '',
+    phone: '',
+    addressLine1: '',
+    addressLine2: '',
+    city: '',
+    state: '',
+    postalCode: '',
+    country: '',
+  });
+
+  const handleAddressChange = (event) => {
+    setShippingAddress((current) => ({
+      ...current,
+      [event.target.name]: event.target.value,
+    }));
+  };
 
   const handleQuantity = (type, id) => {
     dispatch(updateQuantity({ type, id }));
@@ -26,6 +44,12 @@ const CartPage = () => {
     }
 
     if (!products.length) return;
+    const missingAddress = ['fullName', 'phone', 'addressLine1', 'city', 'postalCode', 'country']
+      .filter((field) => !shippingAddress[field].trim());
+    if (missingAddress.length) {
+      toast.error('Please complete all required shipping address fields.');
+      return;
+    }
 
     try {
       const items = products.map((item, index) => {
@@ -45,17 +69,17 @@ const CartPage = () => {
       });
 
       await createOrder({
-        userId: user._id,
         items,
-        totalPrice,
-        tax,
-        grandTotal,
+        shippingAddress,
+        paymentMethod: 'Cash on Delivery',
       }).unwrap();
 
       dispatch(clearCart());
+      toast.success('Order placed successfully');
       navigate('/dashboard/orders');
     } catch (error) {
       console.error('Checkout failed', error);
+      toast.error(error?.data?.message || 'Checkout failed');
     }
   };
 
@@ -122,6 +146,29 @@ const CartPage = () => {
 
           <aside className="w-full md:w-96 bg-gray-50 rounded-lg p-5 border">
             <div className="space-y-4">
+              <div className="bg-white p-4 rounded shadow-sm space-y-3">
+                <h3 className="font-semibold">Shipping Address</h3>
+                {[
+                  ['fullName', 'Full name'],
+                  ['phone', 'Phone'],
+                  ['addressLine1', 'Address'],
+                  ['addressLine2', 'Apartment / suite (optional)'],
+                  ['city', 'City'],
+                  ['state', 'State / region'],
+                  ['postalCode', 'Postal code'],
+                  ['country', 'Country'],
+                ].map(([name, label]) => (
+                  <input
+                    key={name}
+                    name={name}
+                    value={shippingAddress[name]}
+                    onChange={handleAddressChange}
+                    placeholder={label}
+                    required={name !== 'addressLine2' && name !== 'state'}
+                    className="w-full border border-gray-300 rounded px-3 py-2 text-sm"
+                  />
+                ))}
+              </div>
               <div className="bg-white p-4 rounded shadow-sm">
                 <h3 className="font-semibold">Order Summary</h3>
                 <p>Items: {selectedItems}</p>

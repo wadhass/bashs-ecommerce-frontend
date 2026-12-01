@@ -10,12 +10,15 @@ const productsApi = createApi({
     tagTypes: ['Products'],
     endpoints: (builder) => ({
         fetchAllProducts: builder.query({
-            query: ({ category, color, minPrice, maxPrice, page = 1, limit = 10,}) => {
+            query: ({ category, color, minPrice, maxPrice, search = '', sort = 'newest', page = 1, limit = 10, featured = false }) => {
                 const queryParams = new URLSearchParams({
                     category: category || '',
                     color: color || '',
                     minPrice: minPrice || 0,
                     maxPrice: maxPrice || '',
+                    search,
+                    sort,
+                    featured: String(featured),
                     page: page.toString(),
                     limit: limit.toString(),
                 }).toString(); 

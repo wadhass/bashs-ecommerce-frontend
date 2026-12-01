@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-const initialState = {
+const emptyCart = {
   products: [],
   selectedItems: 0,
   totalPrice: 0,
@@ -8,6 +8,17 @@ const initialState = {
   taxRate: 0.05,
   grandTotal: 0,
 };
+
+const loadCart = () => {
+  try {
+    const savedCart = JSON.parse(localStorage.getItem('basha-cart'));
+    return savedCart?.products ? { ...emptyCart, ...savedCart } : emptyCart;
+  } catch {
+    return emptyCart;
+  }
+};
+
+const initialState = loadCart();
 
 const cartSlice = createSlice({
   name: 'cart',
@@ -24,7 +35,11 @@ const cartSlice = createSlice({
       );
 
       if (existingProduct) {
-        existingProduct.quantity += newProduct.quantity;
+        const stockLimit = Number(existingProduct.stock);
+        const nextQuantity = existingProduct.quantity + newProduct.quantity;
+        existingProduct.quantity = Number.isFinite(stockLimit)
+          ? Math.min(nextQuantity, stockLimit)
+          : nextQuantity;
       } else {
         state.products.push(newProduct);
       }
@@ -40,7 +55,10 @@ const cartSlice = createSlice({
           const itemId = product._id ?? product.id;
           if (itemId === action.payload.id) {
             if (action.payload.type === 'increment') {
-              product.quantity += 1;
+              const stockLimit = Number(product.stock);
+              product.quantity = Number.isFinite(stockLimit)
+                ? Math.min(product.quantity + 1, stockLimit)
+                : product.quantity + 1;
             } else if (action.payload.type === 'decrement' && product.quantity > 1) {
               product.quantity -= 1;
             }

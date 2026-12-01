@@ -1,18 +1,23 @@
 import React, { useState } from 'react'
-
-import productsData from "../../data/products.json"
 import ProductCards from '../shop/ProductCards';
+import { useFetchAllProductsQuery } from '../../redux/features/products/productsApi';
 
 const Search = () => {
     const [searchQuery, setSearchQuery] = useState("");
-    const [filteredProducts, setFilteredProducts] = useState(productsData);
+    const [submittedQuery, setSubmittedQuery] = useState('');
+    const { data, isLoading, error } = useFetchAllProductsQuery({
+      category: '',
+      color: '',
+      minPrice: 0,
+      maxPrice: '',
+      search: submittedQuery,
+      sort: 'newest',
+      page: 1,
+      limit: 100,
+    });
 
     const handleSearch = () => {
-        const query = searchQuery.toLowerCase();
-
-        const filtered = productsData.filter(product => product.name.toLowerCase().includes(query) || 
-        product.description.toLowerCase().includes(query));
-        setFilteredProducts(filtered);
+        setSubmittedQuery(searchQuery.trim());
     }
   return (
     <>
@@ -36,7 +41,13 @@ const Search = () => {
             rounded'>Search</button>
         </div>
 
-        <ProductCards products={filteredProducts}/>
+        {isLoading ? (
+          <p className="text-center text-gray-600">Searching products...</p>
+        ) : error ? (
+          <p className="text-center text-red-600">Unable to search products.</p>
+        ) : (
+          <ProductCards products={data.products || []}/>
+        )}
        </section>
     </>
   )

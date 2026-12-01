@@ -29,7 +29,6 @@ const Navbar = () => {
 
   const handleDropdownToggle = () => {
     setIsDropdownOpen(!isDropdownOpen);
-    console.log(user?.role); // for debugging
   };
 
   const handleLogout = async () => {

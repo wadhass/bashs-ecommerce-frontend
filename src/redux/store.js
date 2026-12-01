@@ -20,4 +20,9 @@ export const store = configureStore({
     getDefaultMiddleware().concat(authApi.middleware, productsApi.middleware, reviewApi.middleware, ordersApi.middleware),
 });
 
+store.subscribe(() => {
+  const state = store.getState();
+  localStorage.setItem('basha-cart', JSON.stringify(state.cart));
+});
+
 export default store;

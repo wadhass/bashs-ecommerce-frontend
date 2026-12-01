@@ -5,6 +5,7 @@ const ordersApi = createApi({
   reducerPath: 'ordersApi',
   baseQuery: fetchBaseQuery({
     baseUrl: `${getBaseUrl()}/api/orders`,
+    credentials: 'include',
   }),
   tagTypes: ['Orders'],
   endpoints: (builder) => ({
@@ -24,6 +25,14 @@ const ordersApi = createApi({
       query: () => '/all',
       providesTags: ['Orders'],
     }),
+    updateOrderStatus: builder.mutation({
+      query: ({ orderId, status, paymentStatus }) => ({
+        url: `/${orderId}/status`,
+        method: 'PATCH',
+        body: { status, paymentStatus },
+      }),
+      invalidatesTags: ['Orders'],
+    }),
   }),
 });
 
@@ -31,6 +40,7 @@ export const {
   useCreateOrderMutation,
   useGetOrdersByUserQuery,
   useGetAllOrdersQuery,
+  useUpdateOrderStatusMutation,
 } = ordersApi;
 
 export default ordersApi;

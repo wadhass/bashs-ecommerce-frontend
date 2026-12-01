@@ -1,8 +1,17 @@
 import React from 'react';
-import { useGetAllOrdersQuery } from '../../redux/features/orders/ordersApi';
+import { useGetAllOrdersQuery, useUpdateOrderStatusMutation } from '../../redux/features/orders/ordersApi';
 
 const ManageOrders = () => {
   const { data: orders = [], isLoading, error } = useGetAllOrdersQuery();
+  const [updateOrderStatus, { isLoading: isUpdating }] = useUpdateOrderStatusMutation();
+
+  const handleStatusChange = async (orderId, status) => {
+    try {
+      await updateOrderStatus({ orderId, status }).unwrap();
+    } catch (updateError) {
+      console.error('Unable to update order status', updateError);
+    }
+  };
 
   if (isLoading) return <div>Loading orders…</div>;
   if (error) return <div>Unable to load orders.</div>;
@@ -30,7 +39,19 @@ const ManageOrders = () => {
                 </div>
               </div>
               <p className="mt-3 text-gray-700">User ID: {order.userId}</p>
-              <p className="mt-2 text-gray-700">Status: {order.status}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <label className="text-gray-700">Status:</label>
+                <select
+                  value={order.status}
+                  disabled={isUpdating}
+                  onChange={(event) => handleStatusChange(order._id, event.target.value)}
+                  className="border border-gray-300 rounded px-3 py-2"
+                >
+                  {['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map((status) => (
+                    <option key={status} value={status}>{status}</option>
+                  ))}
+                </select>
+              </div>
             </div>
           ))}
         </div>

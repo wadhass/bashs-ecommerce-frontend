@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLoginUserMutation } from '../redux/features/auth/authApi';
 import { setUser } from '../redux/features/auth/authSlice';
-import { getBaseUrl } from '../utils/baseURL';
+import toast from 'react-hot-toast';
 
 const Login = () => {
     const [message, setMessage] = useState('');
@@ -37,9 +37,9 @@ const Login = () => {
 
         try {
             const response = await loginUser(data).unwrap();
-            const { token, user } = response;
+            const { user } = response;
             dispatch(setUser(user));
-            alert(`Login successful — ${getBaseUrl()}`);
+            toast.success(`Welcome back, ${user.username}`);
             navigate("/");
         } catch (error) {
             console.error("Login error:", error);

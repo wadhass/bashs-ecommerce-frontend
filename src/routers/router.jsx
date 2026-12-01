@@ -21,6 +21,7 @@ import AdminDashboard from "../pages/dashboard/AdminDashboard";
 import ManageProducts from "../pages/dashboard/ManageProducts";
 import ManageOrders from "../pages/dashboard/ManageOrders";
 import AddNewPost from "../pages/dashboard/AddNewPost";
+import NotFound from "../components/NotFound ";
 
 const router = createBrowserRouter([
   {
@@ -37,6 +38,7 @@ const router = createBrowserRouter([
       { path: "/cart", element: <PrivateRoute><CartPage /></PrivateRoute> },
     ],
   },
+  { path: "*", element: <NotFound /> },
   {
     path: "/dashboard",
     element: (
